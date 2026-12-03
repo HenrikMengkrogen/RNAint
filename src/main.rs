@@ -3,7 +3,7 @@ mod FileHandling;
 mod types;
 mod WCLogic;
 mod WHLogic;
-
+mod utils;
 
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
@@ -40,7 +40,7 @@ for path in &files {
     println!("\nWatson-Crick interactions:\n");
     wc_interactions(&lines);
 
-    println!("\nWatson-Hoogsteen interactions:\n");
+    println!("\nHogsteen interactions:\n");
     wh_interactions(&lines);
 }
     

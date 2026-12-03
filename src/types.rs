@@ -11,6 +11,7 @@ pub struct WCInterface {
     pub atom_3: Option<Vec<(f64, f64, f64)>>,
     pub c1p: Option<(f64, f64, f64)>,    // atom name "C1'"
     pub gly_n: Option<(f64, f64, f64)>,  // N9 for A/G, N1 for C/U
+    pub b: [Option<f64>; 3],   // B-factor of the atom in slot 0, 1, 2
 }
 
 #[derive(Debug)]
@@ -23,6 +24,8 @@ pub struct WHInterface {
     pub atom_3: Option<Vec<(f64, f64, f64)>>,
     pub c1p: Option<(f64, f64, f64)>,    // atom name "C1'"
     pub gly_n: Option<(f64, f64, f64)>,  // N9 for A/G, N1 for C/U
+    pub b: [Option<f64>; 3],   // B-factor of the atom in slot 0, 1, 2
+
 }
 
 
@@ -65,6 +68,7 @@ pub struct PairDistances {
     pub index_a: Vec<i32>,        // PDB residue numbers for the rows
     pub index_b: Vec<i32>,        // PDB residue numbers for the columns
     pub dists: Vec<Array2<f64>>,  // one (n_a, n_b) matrix per atom slot
+    pub sigmas: Vec<Array2<f64>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

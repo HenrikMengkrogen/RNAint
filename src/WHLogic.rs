@@ -4,9 +4,16 @@
 
 use ndarray::{Array2, ArrayView2, Axis, concatenate, s};
 use crate::types::{*};
+use crate::utils::{*};
 
 
-const WIGGLE_ROOM : f64 = 0.9;
+pub struct AllWHPairs {
+    pub au: PairDistances,
+    pub gc: PairDistances,
+    pub aa: PairDistances,   // A(H)-A(H)
+    pub ag: PairDistances,   // A(H)-G(H)
+    pub gg: PairDistances,   // G(H)-G(H)
+}
 
 
 
@@ -18,6 +25,7 @@ fn make_interface(
     atom_3: Vec<(f64, f64, f64)>,
     c1p: Option<(f64, f64, f64)>,
     gly_n: Option<(f64, f64, f64)>,
+    b: [Option<f64>; 3],
 ) -> WHInterface {
     WHInterface {
         residue: residue.to_string(),
@@ -27,6 +35,7 @@ fn make_interface(
         atom_3: if atom_3.is_empty() { None } else { Some(atom_3) },
         c1p,
         gly_n,
+        b,
     }
 }
 
@@ -35,16 +44,29 @@ pub fn wh_interactions(lines: &[String]) {
         eprintln!("No nucleotides found by identify_wh_interfaces");
         return;
     };
+    let mut found = Vec::new();
+    
 
     let pairs = pair_filtering(&interfaces);
 
-    let au_bounds = uncertainty_calc(&[2.95, 2.90]);  // A N7-U N3, A N6-U O4
-    let gc_bounds = uncertainty_calc(&[2.85, 2.85]);  // G N7-C N3, G O6-C N4
+    let au_ideal = [2.95, 2.90];   // A N7-U N3, A N6-U O4
+    let gc_ideal = [2.85, 2.85];   // G N7-C N3, G O6-C N4
 
-    let mut found = Vec::new();
-    found.extend(find_pairs(&pairs.au, &au_bounds).into_iter().map(|p| ("A(H)-U(WC)", p)));
-    found.extend(find_pairs(&pairs.gc, &gc_bounds).into_iter().map(|p| ("G(H)-C(WC)", p)));
+    let k = 2.0;         // ~95% confidence
+    let min_tol = 0.3;   // floor so very low B-factors don't make the window unrealistically tight
+    
 
+    let hh_ideal = [2.95, 2.95];   // both bonds are N...N or N...O, roughly 2.9-3.0 A
+
+    found.extend(find_pairs(&pairs.au, &au_ideal, k, min_tol).into_iter().map(|p| ("A(H)-U(WC)", p)));
+    found.extend(find_pairs(&pairs.gc, &gc_ideal, k, min_tol).into_iter().map(|p| ("G(H)-C(WC)", p)));
+
+    // same-type groups are compared with themselves, so drop self-matches and mirror duplicates
+    let unique = |p: &BasePair| p.index_a < p.index_b;
+
+    found.extend(find_pairs(&pairs.aa, &hh_ideal, k, min_tol).into_iter().filter(unique).map(|p| ("A(H)-A(H)", p)));
+    found.extend(find_pairs(&pairs.gg, &hh_ideal, k, min_tol).into_iter().filter(unique).map(|p| ("G(H)-G(H)", p)));
+    found.extend(find_pairs(&pairs.ag, &hh_ideal, k, min_tol).into_iter().map(|p| ("A(H)-G(H)", p)));
     for (kind, p) in &found {
         let a = interfaces.iter().find(|i| i.index == p.index_a);
         let b = interfaces.iter().find(|i| i.index == p.index_b);
@@ -63,12 +85,7 @@ pub fn wh_interactions(lines: &[String]) {
 
 
 
-fn uncertainty_calc(bond_lens: &[f64]) -> Vec<(f64, f64)> {
-    bond_lens
-        .iter()
-        .map(|&len| (len - WIGGLE_ROOM, len + WIGGLE_ROOM))
-        .collect()
-}
+
 
 fn identify_wh_interfaces(lines: &[String]) -> Option<Vec<WHInterface>> {
     let mut res: Vec<WHInterface> = Vec::new();
@@ -88,6 +105,7 @@ fn identify_wh_interfaces(lines: &[String]) -> Option<Vec<WHInterface>> {
     let mut atom_3: Vec<(f64, f64, f64)> = Vec::new();
     let mut c1p: Option<(f64, f64, f64)> = None;
     let mut gly_n: Option<(f64, f64, f64)> = None;
+    let mut b_buf: [Option<f64>; 3] = [None; 3]; 
 
     for line in lines {
         if !line.starts_with("ATOM") {
@@ -112,6 +130,7 @@ fn identify_wh_interfaces(lines: &[String]) -> Option<Vec<WHInterface>> {
                         std::mem::take(&mut atom_3),
                         c1p.take(),     // take() returns the value and leaves None behind
                         gly_n.take(),
+                        std::mem::take(&mut b_buf),
                     ));
                 } else {
                     atom_1.clear();
@@ -119,6 +138,7 @@ fn identify_wh_interfaces(lines: &[String]) -> Option<Vec<WHInterface>> {
                     atom_3.clear();
                     c1p = None;
                     gly_n = None;
+                    b_buf = [None; 3]; 
                 }
             }
             current_index = Some(index);
@@ -133,26 +153,24 @@ fn identify_wh_interfaces(lines: &[String]) -> Option<Vec<WHInterface>> {
         if atom == gly_name {
             gly_n = Some((x, y, z));
         }
-
         
-        match residue {
-            "A" => {
-                if atom == adenine[0] { atom_1.push((x, y, z)); }        // N7
-                else if atom == adenine[1] { atom_2.push((x, y, z)); }   // N6
+        let bfac: Option<f64> = line.get(60..66).and_then(|s| s.trim().parse().ok());
+        
+       let names: &[&str] = match residue {
+            "A" => &adenine[..],
+            "G" => &guanine[..],
+            "U" => &uracil[..],
+            "C" => &cytosine[..],
+            _ => &[],
+        };
+
+        if let Some(slot) = names.iter().position(|&n| n == atom) {
+            match slot {
+                0 => atom_1.push((x, y, z)),
+                1 => atom_2.push((x, y, z)),
+                _ => atom_3.push((x, y, z)),
             }
-            "G" => {
-                if atom == guanine[0] { atom_1.push((x, y, z)); }        // N7
-                else if atom == guanine[1] { atom_2.push((x, y, z)); }   // O6
-            }
-            "U" => {
-                if atom == uracil[0] { atom_1.push((x, y, z)); }         // N3
-                else if atom == uracil[1] { atom_2.push((x, y, z)); }    // O4
-            }
-            "C" => {
-                if atom == cytosine[0] { atom_1.push((x, y, z)); }       // N3
-                else if atom == cytosine[1] { atom_2.push((x, y, z)); }  // N4
-            }
-            _ => {}
+            b_buf[slot] = bfac;
         }
     }
 
@@ -160,7 +178,7 @@ fn identify_wh_interfaces(lines: &[String]) -> Option<Vec<WHInterface>> {
     if let Some(last) = current_index {
         if allowed_nucleotides.contains(&current_residue.as_str()) {
             res.push(make_interface(
-                &current_residue, last, atom_1, atom_2, atom_3, c1p, gly_n,
+                &current_residue, last, atom_1, atom_2, atom_3, c1p, gly_n, b_buf,
             ));
         }
     }
@@ -185,10 +203,12 @@ pub fn pair_filtering(structure: &[WHInterface]) -> AllWHPairs {
     }
 
     AllWHPairs {
-    
-    au: pair_distances(&adenines, &uracils, &[(0, 0), (1, 1)]),
-    
+    au: pair_distances(&adenines, &uracils,   &[(0, 0), (1, 1)]),
     gc: pair_distances(&guanines, &cytosines, &[(0, 0), (1, 1)]),
+    // Hoogsteen/Hoogsteen: crossed slots
+    aa: pair_distances(&adenines, &adenines, &[(0, 1), (1, 0)]),  // A N7-A N6, A N6-A N7
+    ag: pair_distances(&adenines, &guanines, &[(0, 1), (1, 0)]),  // A N7-G O6, A N6-G N7
+    gg: pair_distances(&guanines, &guanines, &[(0, 1), (1, 0)]),  // G N7-G O6, G O6-G N7
 }
 }
 
@@ -212,8 +232,8 @@ fn pair_distances(
     let index_a = a.iter().map(|i| i.index).collect();
     let index_b = b.iter().map(|i| i.index).collect();
 
-    if a.is_empty() || b.is_empty() {
-        return PairDistances { index_a, index_b, dists: Vec::new() };
+        if a.is_empty() || b.is_empty() {
+        return PairDistances { index_a, index_b, dists: Vec::new(), sigmas: Vec::new() };
     }
 
     let dists = slot_map
@@ -221,7 +241,20 @@ fn pair_distances(
         .map(|&(sa, sb)| pairwise_distance_3d(&slot_array(&a, sa), &slot_array(&b, sb)))
         .collect();
 
-    PairDistances { index_a, index_b, dists }
+    
+    let sigmas = slot_map
+        .iter()
+        .map(|&(sa, sb)| {
+            Array2::from_shape_fn((a.len(), b.len()), |(i, j)| {
+                match (a[i].b[sa], b[j].b[sb]) {
+                    (Some(b1), Some(b2)) => atomic_positional_uncertainty(b1, b2),
+                    _ => f64::NAN,
+                }
+            })
+        })
+        .collect();
+
+    PairDistances { index_a, index_b, dists, sigmas }
 }
 
 fn pairwise_distance_3d(points_a: &Array2<f64>, points_b: &Array2<f64>) -> Array2<f64> {
@@ -273,25 +306,7 @@ fn slot_array(group: &[&WHInterface], slot: usize) -> Array2<f64> {
 
 
 
-pub fn find_pairs(pd: &PairDistances, bounds: &[(f64, f64)]) -> Vec<BasePair> {
-    let Some(first) = pd.dists.first() else { return Vec::new(); };
-    let (n_a, n_b) = first.dim();
 
-    let mut pairs = Vec::new();
-    for i in 0..n_a {
-        for j in 0..n_b {
-            let distances: Vec<f64> = pd.dists.iter().map(|m| m[[i, j]]).collect();
-            let ok = distances
-                .iter()
-                .zip(bounds)
-                .all(|(&d, &(lo, hi))| d >= lo && d <= hi);
-            if ok {
-                pairs.push(BasePair { index_a: pd.index_a[i], index_b: pd.index_b[j], distances });
-            }
-        }
-    }
-    pairs
-}
 
 pub fn orientation(a: &WHInterface, b: &WHInterface) -> Option<(Orientation, f64)> {
     let (c1a, na) = (a.c1p?, a.gly_n?);
