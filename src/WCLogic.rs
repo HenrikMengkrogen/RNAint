@@ -6,7 +6,7 @@ use ndarray::{Array2, ArrayView2, Axis, concatenate, s};
 use crate::types::{*};
 
 
-const WIGGLE_ROOM : f64 = 0.9;
+const WIGGLE_ROOM : f64 = 0.76;
 
 
 
@@ -305,7 +305,7 @@ pub fn orientation(a: &WCInterface, b: &WCInterface) -> Option<(Orientation, f64
     let (c1a, na) = (a.c1p?, a.gly_n?);
     let (c1b, nb) = (b.c1p?, b.gly_n?);
     let angle = dihedral(c1a, na, nb, c1b).abs();
-    let o = if angle > 90.0 { Orientation::Cis } else { Orientation::Trans };
+    let o = if angle < 90.0 { Orientation::Cis } else { Orientation::Trans };
     Some((o, angle))
 }
 
@@ -318,16 +318,17 @@ fn cross(a: (f64,f64,f64), b: (f64,f64,f64)) -> (f64,f64,f64) {
 
 
 fn dihedral(p0: (f64,f64,f64), p1: (f64,f64,f64), p2: (f64,f64,f64), p3: (f64,f64,f64)) -> f64 {
-    let b0 = sub(p0, p1);
+    let b0 = sub(p1, p0);   
     let b1 = sub(p2, p1);
     let b2 = sub(p3, p2);
     let n1 = cross(b0, b1);
     let n2 = cross(b1, b2);
     let b1_norm = dot(b1, b1).sqrt();
-    let m1 = cross(n1, (b1.0 / b1_norm, b1.1 / b1_norm, b1.2 / b1_norm));
+    let b1_hat = (b1.0 / b1_norm, b1.1 / b1_norm, b1.2 / b1_norm);
+    let m1 = cross(n1, b1_hat);
     let x = dot(n1, n2);
     let y = dot(m1, n2);
-    (-y).atan2(x).to_degrees()
+    y.atan2(x).to_degrees()   
 }
 
 

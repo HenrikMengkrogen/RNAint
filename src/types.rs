@@ -15,6 +15,19 @@ pub struct WCInterface {
 
 #[derive(Debug)]
 #[derive(Clone)]
+pub struct WHInterface {
+    pub residue : String,
+    pub index : i32,
+    pub atom_1: Vec<(f64, f64, f64)>,
+    pub atom_2: Vec<(f64, f64, f64)>,
+    pub atom_3: Option<Vec<(f64, f64, f64)>>,
+    pub c1p: Option<(f64, f64, f64)>,    // atom name "C1'"
+    pub gly_n: Option<(f64, f64, f64)>,  // N9 for A/G, N1 for C/U
+}
+
+
+#[derive(Debug)]
+#[derive(Clone)]
 pub struct WCDistance {
     index_1 : i32,
     res_1 : String,
@@ -34,6 +47,11 @@ pub struct AllPairs {
     pub au: PairDistances,
     pub gc: PairDistances,
     pub gu: PairDistances,
+}
+
+pub struct AllWHPairs {
+    pub au: PairDistances,
+    pub gc: PairDistances,
 }
 
 pub struct AtomDistances {

@@ -2,24 +2,63 @@ mod Distance;
 mod FileHandling;
 mod types;
 mod WCLogic;
+mod WHLogic;
 
 
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
 use crate::WCLogic::{wc_interactions};
+use crate::WHLogic::{wh_interactions};
 
+use std::fs;
+use std::path::PathBuf;
 
 fn main() {
-    println!("Hello, world!");
+    
+    let files = pdb_files("./misc").expect("Failed to read ./misc directory");
+println!("Found {} PDB files", files.len());
 
-    let path = "./misc/2H_AE_Br_Native.pdb";
-    let lines = FileHandling::read_pdb_file(path).expect("Failed to read PDB file");
+for path in &files {
+    let path_str = path.to_string_lossy();
+    println!("\n==================== {} ====================", path_str);
+
+    let lines = match FileHandling::read_pdb_file(&path_str) {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("Skipping {}: {}", path_str, e);
+            continue;
+        }
+    };
+
+    if lines.is_empty() {
+        eprintln!("Skipping {}: empty file", path_str);
+        continue;
+    }
+
     println!("Lines read: {}", lines.len());
-    println!("First line: {}", lines[0]);
 
-    wc_interactions(&lines); // All Watson-Crick basepair interactions
+    println!("\nWatson-Crick interactions:\n");
+    wc_interactions(&lines);
 
+    println!("\nWatson-Hoogsteen interactions:\n");
+    wh_interactions(&lines);
+}
     
 
    
+}
+
+fn pdb_files(dir: &str) -> std::io::Result<Vec<PathBuf>> {
+    let mut files: Vec<PathBuf> = fs::read_dir(dir)?
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.path())
+        .filter(|p| {
+            p.extension()
+                .and_then(|e| e.to_str())
+                .map(|e| e.eq_ignore_ascii_case("pdb"))
+                .unwrap_or(false)
+        })
+        .collect();
+    files.sort(); // read_dir order is arbitrary, so sort for reproducible output
+    Ok(files)
 }
