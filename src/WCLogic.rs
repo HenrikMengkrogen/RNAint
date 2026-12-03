@@ -6,13 +6,7 @@ use ndarray::{Array2, ArrayView2, Axis, concatenate, s};
 use crate::types::{*};
 
 
-const WIGGLE_ROOM : f64 = 2.8;
-
-
-
-
-
-
+const WIGGLE_ROOM : f64 = 0.9;
 
 
 
@@ -22,6 +16,8 @@ fn make_interface(
     atom_1: Vec<(f64, f64, f64)>,
     atom_2: Vec<(f64, f64, f64)>,
     atom_3: Vec<(f64, f64, f64)>,
+    c1p: Option<(f64, f64, f64)>,
+    gly_n: Option<(f64, f64, f64)>,
 ) -> WCInterface {
     WCInterface {
         residue: residue.to_string(),
@@ -29,6 +25,8 @@ fn make_interface(
         atom_1,
         atom_2,
         atom_3: if atom_3.is_empty() { None } else { Some(atom_3) },
+        c1p,
+        gly_n,
     }
 }
 
@@ -52,7 +50,18 @@ pub fn wc_interactions(lines : &[String]){
 
 
     for (kind, p) in &found {
-        println!("{kind}: {} - {}  {:.2?}", p.index_a, p.index_b, p.distances);
+        let a = interfacesWC.iter().find(|i| i.index == p.index_a);
+        let b = interfacesWC.iter().find(|i| i.index == p.index_b);
+
+        let label = match (a, b) {
+            (Some(a), Some(b)) => match orientation(a, b) {
+                Some((o, angle)) => format!("{o:?} ({angle:.0}°)"),
+                None => "unknown".to_string(),
+            },
+            _ => "unknown".to_string(),
+        };
+
+        println!("{kind}: {} - {}  {}  {:.2?}", p.index_a, p.index_b, label, p.distances);
     }
 
 }
@@ -80,6 +89,8 @@ fn identify_wc_interfaces(lines: &[String]) -> Option<Vec<WCInterface>> {
     let mut atom_1: Vec<(f64, f64, f64)> = Vec::new();
     let mut atom_2: Vec<(f64, f64, f64)> = Vec::new();
     let mut atom_3: Vec<(f64, f64, f64)> = Vec::new();
+    let mut c1p: Option<(f64, f64, f64)> = None;
+    let mut gly_n: Option<(f64, f64, f64)> = None;
 
     for line in lines {
         if !line.starts_with("ATOM") {
@@ -93,7 +104,6 @@ fn identify_wc_interfaces(lines: &[String]) -> Option<Vec<WCInterface>> {
         let y: f64 = line[38..46].trim().parse().unwrap();
         let z: f64 = line[46..54].trim().parse().unwrap();
 
-        
         if current_index != Some(index) {
             if let Some(prev) = current_index {
                 if allowed_nucleotides.contains(&current_residue.as_str()) {
@@ -103,18 +113,31 @@ fn identify_wc_interfaces(lines: &[String]) -> Option<Vec<WCInterface>> {
                         std::mem::take(&mut atom_1),
                         std::mem::take(&mut atom_2),
                         std::mem::take(&mut atom_3),
+                        c1p.take(),     // take() returns the value and leaves None behind
+                        gly_n.take(),
                     ));
                 } else {
                     atom_1.clear();
                     atom_2.clear();
                     atom_3.clear();
+                    c1p = None;
+                    gly_n = None;
                 }
             }
             current_index = Some(index);
             current_residue = residue.to_string();
         }
 
-        
+        // sugar anchor atoms
+        if atom == "C1'" {
+            c1p = Some((x, y, z));
+        }
+        let gly_name = if residue == "A" || residue == "G" { "N9" } else { "N1" };
+        if atom == gly_name {
+            gly_n = Some((x, y, z));
+        }
+
+        // Watson-Crick edge atoms
         match residue {
             "A" => {
                 if atom == adenine[0] { atom_1.push((x, y, z)); }
@@ -131,24 +154,25 @@ fn identify_wc_interfaces(lines: &[String]) -> Option<Vec<WCInterface>> {
                 else if atom == guanine[2] { atom_3.push((x, y, z)); }
             }
             "U" => {
-                if atom == uracil[0] { atom_1.push((x, y, z)); }       
-                else if atom == uracil[1] { atom_2.push((x, y, z)); }  
-                else if atom == uracil[2] { atom_3.push((x, y, z)); }  
+                if atom == uracil[0] { atom_1.push((x, y, z)); }
+                else if atom == uracil[1] { atom_2.push((x, y, z)); }
+                else if atom == uracil[2] { atom_3.push((x, y, z)); }
             }
             _ => {}
         }
     }
 
-   
-        if let Some(last) = current_index {
-            if allowed_nucleotides.contains(&current_residue.as_str()) {
-                res.push(make_interface(&current_residue, last, atom_1, atom_2, atom_3));
-            }
-        }   // <- the `if let` closes here
-
-        if res.is_empty() { None } else { Some(res) }   // <- last line of the function, no semicolon
+    // flush the last residue
+    if let Some(last) = current_index {
+        if allowed_nucleotides.contains(&current_residue.as_str()) {
+            res.push(make_interface(
+                &current_residue, last, atom_1, atom_2, atom_3, c1p, gly_n,
+            ));
+        }
     }
 
+    if res.is_empty() { None } else { Some(res) }
+}
 
 pub fn pair_filtering(structure: &[WCInterface]) -> AllPairs {
     let mut adenines = Vec::new();
@@ -243,7 +267,7 @@ fn slot_array(group: &[&WCInterface], slot: usize) -> Array2<f64> {
     let flat: Vec<f64> = group
         .iter()
         .flat_map(|i| {
-            let (x, y, z) = atom(i, slot).unwrap(); // safe: pre-filtered with `complete`
+            let (x, y, z) = atom(i, slot).unwrap(); 
             [x, y, z]
         })
         .collect();
@@ -276,6 +300,37 @@ pub fn find_pairs(pd: &PairDistances, bounds: &[(f64, f64)]) -> Vec<BasePair> {
     }
     pairs
 }
+
+pub fn orientation(a: &WCInterface, b: &WCInterface) -> Option<(Orientation, f64)> {
+    let (c1a, na) = (a.c1p?, a.gly_n?);
+    let (c1b, nb) = (b.c1p?, b.gly_n?);
+    let angle = dihedral(c1a, na, nb, c1b).abs();
+    let o = if angle > 90.0 { Orientation::Cis } else { Orientation::Trans };
+    Some((o, angle))
+}
+
+
+fn sub(a: (f64,f64,f64), b: (f64,f64,f64)) -> (f64,f64,f64) { (a.0-b.0, a.1-b.1, a.2-b.2) }
+fn dot(a: (f64,f64,f64), b: (f64,f64,f64)) -> f64 { a.0*b.0 + a.1*b.1 + a.2*b.2 }
+fn cross(a: (f64,f64,f64), b: (f64,f64,f64)) -> (f64,f64,f64) {
+    (a.1*b.2 - a.2*b.1, a.2*b.0 - a.0*b.2, a.0*b.1 - a.1*b.0)
+}
+
+
+fn dihedral(p0: (f64,f64,f64), p1: (f64,f64,f64), p2: (f64,f64,f64), p3: (f64,f64,f64)) -> f64 {
+    let b0 = sub(p0, p1);
+    let b1 = sub(p2, p1);
+    let b2 = sub(p3, p2);
+    let n1 = cross(b0, b1);
+    let n2 = cross(b1, b2);
+    let b1_norm = dot(b1, b1).sqrt();
+    let m1 = cross(n1, (b1.0 / b1_norm, b1.1 / b1_norm, b1.2 / b1_norm));
+    let x = dot(n1, n2);
+    let y = dot(m1, n2);
+    (-y).atan2(x).to_degrees()
+}
+
+
 
 
 

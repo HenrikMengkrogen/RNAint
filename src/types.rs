@@ -9,6 +9,8 @@ pub struct WCInterface {
     pub atom_1: Vec<(f64, f64, f64)>,
     pub atom_2: Vec<(f64, f64, f64)>,
     pub atom_3: Option<Vec<(f64, f64, f64)>>,
+    pub c1p: Option<(f64, f64, f64)>,    // atom name "C1'"
+    pub gly_n: Option<(f64, f64, f64)>,  // N9 for A/G, N1 for C/U
 }
 
 #[derive(Debug)]
@@ -45,4 +47,16 @@ pub struct PairDistances {
     pub index_a: Vec<i32>,        // PDB residue numbers for the rows
     pub index_b: Vec<i32>,        // PDB residue numbers for the columns
     pub dists: Vec<Array2<f64>>,  // one (n_a, n_b) matrix per atom slot
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Orientation { Cis, Trans }
+
+impl std::fmt::Display for Orientation {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            Orientation::Cis => write!(f, "cis"),
+            Orientation::Trans => write!(f, "trans"),
+        }
+    }
 }
