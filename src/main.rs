@@ -1,14 +1,12 @@
-mod Distance;
+
 mod FileHandling;
 mod types;
-mod WCLogic;
-mod WHLogic;
 mod utils;
+mod Interactions;
+mod rgf;
 
-use std::fs::File;
-use std::io::{self, BufRead, BufReader};
-use crate::WCLogic::{wc_interactions};
-use crate::WHLogic::{wh_interactions};
+
+use crate::Interactions::{*};
 
 use std::fs;
 use std::path::PathBuf;
@@ -36,13 +34,24 @@ for path in &files {
     }
 
     println!("Lines read: {}", lines.len());
+    println!("\nBase-pair interactions:\n");
+    
+    let net = classify_interactions(&lines);
+    println!("{} nodes, {} edges", net.nodes.len(), net.edges.len());
 
-    println!("\nWatson-Crick interactions:\n");
-    wc_interactions(&lines);
+    for e in &net.edges {
+        println!("{} -- {}  {}  angle {:.0}°  score {:.2}", e.a, e.b, e.label(), e.angle, e.score);
+    }
 
-    println!("\nHogsteen interactions:\n");
-    wh_interactions(&lines);
-}
+    let residues = parse_residues(&lines);
+    let edges = best_per_pair(find_interactions(&residues, 2.0, 0.3));
+    let rgf = rgf::to_rgf(&residues, &edges);
+
+    let out = path.with_extension("json");
+    rgf::write_rgf(&rgf, &out.to_string_lossy()).expect("failed to write RGF");
+    println!("Wrote {}", out.display());
+
+    }
     
 
    

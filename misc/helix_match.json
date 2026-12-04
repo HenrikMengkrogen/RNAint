@@ -1,0 +1,42 @@
+{
+  "Metadata": {
+    "FileType": "RGF",
+    "FileVersion": "1.0",
+    "Software": "PDB_processer",
+    "SoftwareVersion": "0.1.0",
+    "CreationDate": "2026-12-04T10:29:12.014028+00:00",
+    "CurrentMaxNodeIndex": 2,
+    "CurrentMaxMotifIndex": 0
+  },
+  "Design": {
+    "Chains": [
+      "A"
+    ],
+    "Strand Graph": [
+      {
+        "id": 1,
+        "base": "U",
+        "connections": {
+          "Watson": {
+            "target_id": 2,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 2,
+        "base": "A",
+        "connections": {
+          "Watson": {
+            "target_id": 1,
+            "target_edge": "watson"
+          }
+        }
+      }
+    ]
+  },
+  "Derived data": {
+    "Sequence": "UA",
+    "dotBracket": "()"
+  }
+}

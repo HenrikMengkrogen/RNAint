@@ -1,0 +1,1214 @@
+{
+  "Metadata": {
+    "FileType": "RGF",
+    "FileVersion": "1.0",
+    "Software": "PDB_processer",
+    "SoftwareVersion": "0.1.0",
+    "CreationDate": "2026-12-04T10:29:13.005766+00:00",
+    "CurrentMaxNodeIndex": 72,
+    "CurrentMaxMotifIndex": 0
+  },
+  "Design": {
+    "Chains": [
+      "A"
+    ],
+    "Strand Graph": [
+      {
+        "id": 1,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 2,
+            "target_edge": "5p"
+          }
+        }
+      },
+      {
+        "id": 2,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 3,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 1,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 72,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 3,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 4,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 2,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 71,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 4,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 5,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 3,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 70,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 5,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 6,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 4,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 69,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 6,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 7,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 5,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 7,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 8,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 6,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 8,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 9,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 7,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 9,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 10,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 8,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 10,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 11,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 9,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 11,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 11,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 12,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 10,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 10,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 12,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 13,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 11,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 13,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 14,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 12,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 33,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 14,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 15,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 13,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 32,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 15,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 16,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 14,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 31,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 16,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 17,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 15,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 30,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 17,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 18,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 16,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 29,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 18,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 19,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 17,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 28,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 19,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 20,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 18,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 20,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 21,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 19,
+            "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 27,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 21,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 22,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 20,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 22,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 22,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 23,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 21,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 21,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 23,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 24,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 22,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 24,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 25,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 23,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 25,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 26,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 24,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 52,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 26,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 27,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 25,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 51,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 27,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 28,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 26,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 20,
+            "target_edge": "hoogsteen"
+          }
+        }
+      },
+      {
+        "id": 28,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 29,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 27,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 18,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 29,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 30,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 28,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 17,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 30,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 31,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 29,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 16,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 31,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 32,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 30,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 15,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 32,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 33,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 31,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 14,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 33,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 34,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 32,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 13,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 34,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 35,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 33,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 35,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 36,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 34,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 36,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 37,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 35,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 37,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 38,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 36,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 38,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 39,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 37,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 39,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 40,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 38,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 40,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 40,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 41,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 39,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 39,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 41,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 42,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 40,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 42,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 43,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 41,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 67,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 43,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 44,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 42,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 44,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 45,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 43,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 63,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 45,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 46,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 44,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 62,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 46,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 47,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 45,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 47,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 48,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 46,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 61,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 48,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 49,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 47,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 60,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 49,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 50,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 48,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 59,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 50,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 51,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 49,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 58,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 51,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 52,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 50,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 26,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 52,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 53,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 51,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 25,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 53,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 54,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 52,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 54,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 55,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 53,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 55,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 55,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 56,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 54,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 54,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 56,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 57,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 55,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 57,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 58,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 56,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 58,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 59,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 57,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 50,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 59,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 60,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 58,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 49,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 60,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 61,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 59,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 48,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 61,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 62,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 60,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 47,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 62,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 63,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 61,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 45,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 63,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 64,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 62,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 44,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 64,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 65,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 63,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 65,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 66,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 64,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 66,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 67,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 65,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 67,
+        "base": "C",
+        "connections": {
+          "3p": {
+            "target_id": 68,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 66,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 42,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 68,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 69,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 67,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 69,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 70,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 68,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 5,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 70,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 71,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 69,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 4,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 71,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 72,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 70,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 3,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 72,
+        "base": "U",
+        "connections": {
+          "5p": {
+            "target_id": 71,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 2,
+            "target_edge": "watson"
+          }
+        }
+      }
+    ]
+  },
+  "Derived data": {
+    "Sequence": "GAUACAAGGUGAGCCCAAUAAUAUGGUUUGGGUUAGGAUAGGAAGUAGAGCCUUAAACUCUCUAAGCGGUAU",
+    "dotBracket": ".((((....().((((((..()..[[.)))))).....().(.((.((((]].()..))))))...).))))"
+  }
+}

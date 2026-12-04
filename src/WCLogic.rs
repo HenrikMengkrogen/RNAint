@@ -64,7 +64,20 @@ pub fn wc_interactions(lines: &[String]) {
             _ => "unknown".to_string(),
         };
 
-        println!("{kind}: {} - {}  {}  {:.2?}", p.index_a, p.index_b, label, p.distances);
+
+       
+
+        //println!("{kind}: {} - {}  {}  {:.2?}", p.index_a, p.index_b, label, p.distances);
+
+
+        let angle: f64 = match (a, b) {
+            (Some(a), Some(b)) => orientation(a, b).map(|(_, ang)| ang).unwrap_or(f64::NAN),
+            _ => f64::NAN,
+        };
+
+        println!("{:.1}", angle);
+
+
     }
 }
 
