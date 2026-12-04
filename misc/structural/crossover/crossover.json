@@ -4,7 +4,7 @@
     "FileVersion": "1.0",
     "Software": "PDB_processer",
     "SoftwareVersion": "0.1.0",
-    "CreationDate": "2026-12-04T11:06:30.725789+00:00",
+    "CreationDate": "2026-12-04T11:56:16.091484+00:00",
     "CurrentMaxNodeIndex": 8,
     "CurrentMaxMotifIndex": 0
   },
@@ -120,6 +120,10 @@
           "5p": {
             "target_id": 6,
             "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 8,
+            "target_edge": "watson"
           }
         }
       },
@@ -130,6 +134,10 @@
           "5p": {
             "target_id": 7,
             "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 7,
+            "target_edge": "watson"
           }
         }
       }
@@ -137,6 +145,6 @@
   },
   "Derived data": {
     "Sequence": "UUACGCCU",
-    "dotBracket": "....().."
+    "dotBracket": "....()()"
   }
 }

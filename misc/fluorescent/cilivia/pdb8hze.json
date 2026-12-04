@@ -4,7 +4,7 @@
     "FileVersion": "1.0",
     "Software": "PDB_processer",
     "SoftwareVersion": "0.1.0",
-    "CreationDate": "2026-12-04T11:06:29.678847+00:00",
+    "CreationDate": "2026-12-04T11:56:14.949708+00:00",
     "CurrentMaxNodeIndex": 34,
     "CurrentMaxMotifIndex": 0
   },
@@ -75,6 +75,10 @@
             "target_id": 3,
             "target_edge": "3p"
           },
+          "Sugar": {
+            "target_id": 11,
+            "target_edge": "watson"
+          },
           "Watson": {
             "target_id": 31,
             "target_edge": "watson"
@@ -92,6 +96,14 @@
           "5p": {
             "target_id": 4,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 12,
+            "target_edge": "watson"
+          },
+          "Watson": {
+            "target_id": 30,
+            "target_edge": "watson"
           }
         }
       },
@@ -120,6 +132,14 @@
           "5p": {
             "target_id": 6,
             "target_edge": "3p"
+          },
+          "Sugar": {
+            "target_id": 13,
+            "target_edge": "hoogsteen"
+          },
+          "Watson": {
+            "target_id": 28,
+            "target_edge": "hoogsteen"
           }
         }
       },
@@ -162,6 +182,10 @@
           "5p": {
             "target_id": 9,
             "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 32,
+            "target_edge": "sugar"
           }
         }
       },
@@ -176,6 +200,10 @@
           "5p": {
             "target_id": 10,
             "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 4,
+            "target_edge": "sugar"
           }
         }
       },
@@ -190,6 +218,10 @@
           "5p": {
             "target_id": 11,
             "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 5,
+            "target_edge": "hoogsteen"
           }
         }
       },
@@ -204,6 +236,10 @@
           "5p": {
             "target_id": 12,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 7,
+            "target_edge": "sugar"
           }
         }
       },
@@ -218,6 +254,14 @@
           "5p": {
             "target_id": 13,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 27,
+            "target_edge": "sugar"
+          },
+          "Watson": {
+            "target_id": 15,
+            "target_edge": "sugar"
           }
         }
       },
@@ -232,6 +276,10 @@
           "5p": {
             "target_id": 14,
             "target_edge": "3p"
+          },
+          "Sugar": {
+            "target_id": 14,
+            "target_edge": "watson"
           },
           "Watson": {
             "target_id": 26,
@@ -304,6 +352,14 @@
           "5p": {
             "target_id": 18,
             "target_edge": "3p"
+          },
+          "Sugar": {
+            "target_id": 22,
+            "target_edge": "hoogsteen"
+          },
+          "Watson": {
+            "target_id": 23,
+            "target_edge": "hoogsteen"
           }
         }
       },
@@ -346,6 +402,14 @@
           "5p": {
             "target_id": 21,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 19,
+            "target_edge": "sugar"
+          },
+          "Watson": {
+            "target_id": 23,
+            "target_edge": "sugar"
           }
         }
       },
@@ -360,6 +424,14 @@
           "5p": {
             "target_id": 22,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 19,
+            "target_edge": "watson"
+          },
+          "Sugar": {
+            "target_id": 22,
+            "target_edge": "watson"
           },
           "Watson": {
             "target_id": 18,
@@ -432,6 +504,10 @@
           "5p": {
             "target_id": 26,
             "target_edge": "3p"
+          },
+          "Sugar": {
+            "target_id": 14,
+            "target_edge": "hoogsteen"
           }
         }
       },
@@ -446,6 +522,14 @@
           "5p": {
             "target_id": 27,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 7,
+            "target_edge": "watson"
+          },
+          "Sugar": {
+            "target_id": 30,
+            "target_edge": "hoogsteen"
           }
         }
       },
@@ -474,6 +558,14 @@
           "5p": {
             "target_id": 29,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 28,
+            "target_edge": "sugar"
+          },
+          "Watson": {
+            "target_id": 5,
+            "target_edge": "watson"
           }
         }
       },
@@ -506,6 +598,10 @@
           "5p": {
             "target_id": 31,
             "target_edge": "3p"
+          },
+          "Sugar": {
+            "target_id": 10,
+            "target_edge": "watson"
           },
           "Watson": {
             "target_id": 3,

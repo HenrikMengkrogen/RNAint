@@ -4,6 +4,7 @@ mod types;
 mod utils;
 mod Interactions;
 mod rgf;
+mod rules;
 
 use crate::Interactions::*;
 use std::fs;

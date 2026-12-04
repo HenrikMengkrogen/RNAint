@@ -4,7 +4,7 @@
     "FileVersion": "1.0",
     "Software": "PDB_processer",
     "SoftwareVersion": "0.1.0",
-    "CreationDate": "2026-12-04T11:06:30.818907+00:00",
+    "CreationDate": "2026-12-04T11:56:16.242712+00:00",
     "CurrentMaxNodeIndex": 7,
     "CurrentMaxMotifIndex": 0
   },
@@ -21,9 +21,9 @@
             "target_id": 2,
             "target_edge": "5p"
           },
-          "Watson": {
-            "target_id": 3,
-            "target_edge": "watson"
+          "Sugar": {
+            "target_id": 2,
+            "target_edge": "hoogsteen"
           }
         }
       },
@@ -38,6 +38,10 @@
           "5p": {
             "target_id": 1,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 1,
+            "target_edge": "sugar"
           },
           "Watson": {
             "target_id": 7,
@@ -58,7 +62,7 @@
             "target_edge": "3p"
           },
           "Watson": {
-            "target_id": 1,
+            "target_id": 5,
             "target_edge": "watson"
           }
         }
@@ -88,6 +92,10 @@
           "5p": {
             "target_id": 4,
             "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 3,
+            "target_edge": "watson"
           }
         }
       },
@@ -123,6 +131,6 @@
   },
   "Derived data": {
     "Sequence": "AAUUCGU",
-    "dotBracket": "([)...]"
+    "dotBracket": ".((.).)"
   }
 }

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use crate::types::*;
 use crate::utils::*; // atomic_positional_uncertainty
+use crate::rules::{*};
 
 type P = (f64, f64, f64);
 
@@ -149,9 +150,8 @@ pub fn find_interactions(residues: &[Residue], k: f64, min_tol: f64, c: f64) -> 
             for rule in RULES {
                 if rule.base_a != a.base || rule.base_b != b.base { continue; }
                 
-                if rule.base_a == rule.base_b && rule.edge_a == rule.edge_b && i > j {
-                    continue;
-                }
+                if rule.is_symmetric() && i > j { continue; }
+                
                 if let Some(hit) = match_rule(rule, a, b, k, min_tol, c) {
                     found.push(hit);
                 }

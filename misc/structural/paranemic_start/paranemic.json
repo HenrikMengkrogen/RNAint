@@ -4,7 +4,7 @@
     "FileVersion": "1.0",
     "Software": "PDB_processer",
     "SoftwareVersion": "0.1.0",
-    "CreationDate": "2026-12-04T11:06:30.807898+00:00",
+    "CreationDate": "2026-12-04T11:56:16.226647+00:00",
     "CurrentMaxNodeIndex": 5,
     "CurrentMaxMotifIndex": 0
   },
@@ -22,8 +22,8 @@
             "target_edge": "5p"
           },
           "Watson": {
-            "target_id": 2,
-            "target_edge": "watson"
+            "target_id": 3,
+            "target_edge": "hoogsteen"
           }
         }
       },
@@ -40,7 +40,7 @@
             "target_edge": "3p"
           },
           "Watson": {
-            "target_id": 1,
+            "target_id": 3,
             "target_edge": "watson"
           }
         }
@@ -56,6 +56,14 @@
           "5p": {
             "target_id": 2,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 1,
+            "target_edge": "watson"
+          },
+          "Watson": {
+            "target_id": 2,
+            "target_edge": "watson"
           }
         }
       },
@@ -70,6 +78,10 @@
           "5p": {
             "target_id": 3,
             "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 5,
+            "target_edge": "hoogsteen"
           }
         }
       },
@@ -80,6 +92,10 @@
           "5p": {
             "target_id": 4,
             "target_edge": "3p"
+          },
+          "Hoogsteen": {
+            "target_id": 4,
+            "target_edge": "watson"
           }
         }
       }
@@ -87,6 +103,6 @@
   },
   "Derived data": {
     "Sequence": "UGAGG",
-    "dotBracket": "()..."
+    "dotBracket": ".().."
   }
 }

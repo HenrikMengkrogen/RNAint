@@ -1,22 +1,8 @@
 use ndarray::{Array2, ArrayView2, Axis, concatenate, s};
 use std::collections::HashMap;
+use crate::rules::{*};
 
 
-
-pub const RULES: &[Rule] = &[
-    // cWW
-    Rule { base_a: 'A', edge_a: Edge::W, base_b: 'U', edge_b: Edge::W, orient: Orientation::Cis,
-           bonds: &[("N1","N3",2.95), ("N6","O4",2.85)] },
-    Rule { base_a: 'G', edge_a: Edge::W, base_b: 'C', edge_b: Edge::W, orient: Orientation::Cis,
-           bonds: &[("N1","N3",2.90), ("N2","O2",2.95), ("O6","N4",2.75)] },
-    Rule { base_a: 'G', edge_a: Edge::W, base_b: 'U', edge_b: Edge::W, orient: Orientation::Cis,
-           bonds: &[("N1","O2",2.85), ("O6","N3",2.85)] },
-           
-    // Hoogsteen (A on its H edge, U on its W edge)
-    Rule { base_a: 'A', edge_a: Edge::H, base_b: 'U', edge_b: Edge::W, orient: Orientation::Cis,
-           bonds: &[("N7","N3",2.95), ("N6","O4",2.90)] },
-    // TBD Needs to be filled out
-];
 
 
 #[derive(Debug)]
@@ -142,15 +128,7 @@ pub struct Residue {
     pub base: char,                                      // 'A','C','G','U'
     pub atoms: HashMap<String, ((f64, f64, f64), Option<f64>)>, // coords, B-factor
 }
-#[derive(Debug)]
-pub struct Rule {
-    pub base_a: char,
-    pub edge_a: Edge,
-    pub base_b: char,
-    pub edge_b: Edge,
-    pub orient: Orientation,                 
-    pub bonds: &'static [(&'static str, &'static str, f64)], 
-}
+
 
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -164,5 +142,31 @@ impl std::fmt::Display for ResId {
     // e.g. "A:G12"
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         write!(f, "{}:{}{}", self.chain, self.base, self.index)
+    }
+}
+
+#[derive(Debug)]
+pub struct Rule {
+    pub base_a: char,
+    pub edge_a: Edge,
+    pub base_b: char,
+    pub edge_b: Edge,
+    pub orient: Orientation,                 
+    pub bonds: &'static [(&'static str, &'static str, f64)], 
+}
+
+impl Rule {
+    pub const fn new(
+        base_a: char, edge_a: Edge, base_b: char, edge_b: Edge, orient: Orientation,
+        bonds: &'static [(&'static str, &'static str, f64)],
+    ) -> Rule {
+        Rule { base_a, edge_a, base_b, edge_b, orient, bonds }
+    }
+
+    /// True if swapping the two residues gives the same rule (e.g. tWW A•A via N1-N6 both ways).
+    pub fn is_symmetric(&self) -> bool {
+        self.base_a == self.base_b
+            && self.edge_a == self.edge_b
+            && self.bonds.iter().all(|&(x, y, _)| self.bonds.iter().any(|&(p, q, _)| p == y && q == x))
     }
 }
