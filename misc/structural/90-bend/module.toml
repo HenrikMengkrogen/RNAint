@@ -1,0 +1,19 @@
+[metadata]
+name = "90-bend"
+source = "ROAD"
+doi = "https://doi.org/10.1093/nar/gkae1218"
+
+[module]
+symbol = "bN"
+type = "segmented"
+priority = 1
+sequence = "NGAACUACNNUUCGNNG£CN"
+segments = ["NGAACUACN", "NG£CN"]
+spacer = ["NUUCGN"]
+nonstandard = true
+reason = "Contains the topology marker £, so it needs custom build logic."
+
+[default]
+name = "90_bend"
+source = "ROAD"
+file = "90-bend.pdb"

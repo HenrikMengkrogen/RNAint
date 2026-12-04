@@ -1,0 +1,92 @@
+{
+  "Metadata": {
+    "FileType": "RGF",
+    "FileVersion": "1.0",
+    "Software": "PDB_processer",
+    "SoftwareVersion": "0.1.0",
+    "CreationDate": "2026-12-04T11:06:30.807898+00:00",
+    "CurrentMaxNodeIndex": 5,
+    "CurrentMaxMotifIndex": 0
+  },
+  "Design": {
+    "Chains": [
+      "A"
+    ],
+    "Strand Graph": [
+      {
+        "id": 1,
+        "base": "U",
+        "connections": {
+          "3p": {
+            "target_id": 2,
+            "target_edge": "5p"
+          },
+          "Watson": {
+            "target_id": 2,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 2,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 3,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 1,
+            "target_edge": "3p"
+          },
+          "Watson": {
+            "target_id": 1,
+            "target_edge": "watson"
+          }
+        }
+      },
+      {
+        "id": 3,
+        "base": "A",
+        "connections": {
+          "3p": {
+            "target_id": 4,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 2,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 4,
+        "base": "G",
+        "connections": {
+          "3p": {
+            "target_id": 5,
+            "target_edge": "5p"
+          },
+          "5p": {
+            "target_id": 3,
+            "target_edge": "3p"
+          }
+        }
+      },
+      {
+        "id": 5,
+        "base": "G",
+        "connections": {
+          "5p": {
+            "target_id": 4,
+            "target_edge": "3p"
+          }
+        }
+      }
+    ]
+  },
+  "Derived data": {
+    "Sequence": "UGAGG",
+    "dotBracket": "()..."
+  }
+}

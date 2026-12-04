@@ -1,0 +1,15 @@
+[metadata]
+name = "Kissingloop"
+source = "ROAD"
+
+[module]
+symbol = "K"
+type = "module"
+priority = 2
+sequence = "NNAANNNNNNANN"
+nonstandard = false
+has_constraints  = true
+constraints = ["((.........))","((..[[[[[[.))","((..]]]]]].))","((..@@@@@@.))"]
+
+[default]
+file = "KissingLoop.pdb"

@@ -1,0 +1,19 @@
+[metadata]
+name = "broccoli"
+source = "PDB"
+doi="https://doi.org/10.1093/nar/gkae1218"
+
+[module]
+symbol  = "B"
+type = "segmented"
+priority = 2
+sequence = "GACGGUCGGGUCCAGCUUCGUGUCGAGUAGAGUGUGGGC"
+segments = ["GACGGUCGGGUCCAN","NGUCGAGUAGAGUGUGGGC"]
+spacer =["CUUCG"]
+
+nonstandard = false
+has_constraints  = false
+[default]
+file = "Broccoli_DFHBI-1T.pdb"
+source_pdb ="8K7W"
+name = "DFHBI-1T"

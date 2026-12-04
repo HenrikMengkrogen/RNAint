@@ -1,0 +1,48 @@
+[metadata]
+name = "pepper"
+source = "PDB"
+doi="https://doi.org/10.1038/s41589-021-00884-6"
+
+[module]
+symbol  = "P"
+type = "segmented"
+priority = 2
+sequence = "NNNACUGGCGCCNNNCCUUCGGGNNNCAAUCGUGGCGUGUCGNNN"
+segments = ["NNNACUGGCGCCNNN","NNNCAAUCGUGGCGUGUCGNNN"]
+spacer =["CCUUCGGG"]
+
+nonstandard = false
+has_constraints  = false
+
+[default]
+name = "HBC620"
+source_pdb ="7EOP"
+file = "pdb7eop.pdb"
+ligand = "J93"
+
+[variant.HBC]
+source_pdb ="7EOH"
+file = "pdb7eoh.pdb"
+ligand = "J8F"
+[variant.HBC485]
+file = "Pepper_J8L.pdb"
+source_pdb ="7EOK"
+ligand = "J8L"
+[variant.HBC497]
+source_pdb ="7EOL"
+file = "pdb7eol.pdb"
+ligand = "J8O"
+[variant.HBC508]
+source_pdb ="7EOM"
+file = "pdb7eom.pdb"
+ligand = "J8R"
+[variant.HBC514]
+source_pdb ="7EON"
+file = "pdb7eon.pdb"
+ligand = "J8U"
+[variant.HBC525]
+source_pdb ="7EOO"
+file = "pdb7eoo.pdb"
+ligand = "J8X"
+
+

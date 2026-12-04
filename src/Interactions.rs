@@ -95,6 +95,7 @@ fn match_rule(
     b: &Residue,
     k: f64,
     min_tol: f64,
+    c: f64,
 ) -> Option<Interaction> {
     
     let (o, angle) = orientation(a, b)?;
@@ -111,7 +112,7 @@ fn match_rule(
         let d = dist(*pa, *pb);
 
         let sigma = match (ba, bb) {
-            (Some(b1), Some(b2)) => atomic_positional_uncertainty(*b1, *b2),
+            (Some(b1), Some(b2)) => atomic_positional_uncertainty(*b1, *b2, c),
             _ => 0.0,
         };
         let tol = if sigma.is_finite() { (k * sigma).max(min_tol) } else { min_tol };
@@ -133,7 +134,7 @@ fn match_rule(
         score: score / rule.bonds.len() as f64,
     })}
 
-pub fn find_interactions(residues: &[Residue], k: f64, min_tol: f64) -> Vec<Interaction> {
+pub fn find_interactions(residues: &[Residue], k: f64, min_tol: f64, c: f64) -> Vec<Interaction> {
     const C1P_CUTOFF: f64 = 14.0; 
 
     let mut found = Vec::new();
@@ -151,7 +152,7 @@ pub fn find_interactions(residues: &[Residue], k: f64, min_tol: f64) -> Vec<Inte
                 if rule.base_a == rule.base_b && rule.edge_a == rule.edge_b && i > j {
                     continue;
                 }
-                if let Some(hit) = match_rule(rule, a, b, k, min_tol) {
+                if let Some(hit) = match_rule(rule, a, b, k, min_tol, c) {
                     found.push(hit);
                 }
             }
@@ -194,8 +195,8 @@ pub fn build_network(residues: &[Residue], edges: Vec<Interaction>) -> Network {
     Network { nodes, edges }
 }
 
-pub fn classify_interactions(lines: &[String]) -> Network {
+pub fn classify_interactions(lines: &[String], c:f64) -> Network {
     let residues = parse_residues(lines);
-    let hits = best_per_pair(find_interactions(&residues, 2.0, 0.3));
+    let hits = best_per_pair(find_interactions(&residues, 2.0, 0.3, c));
     build_network(&residues, hits)
 }

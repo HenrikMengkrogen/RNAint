@@ -3,13 +3,13 @@ use crate::types::{*};
 use std::collections::HashSet;
 
 
-pub fn atomic_positional_uncertainty(b1: f64, b2: f64) -> f64 {
-    (((b1 + b2) / (8.0 * PI * PI)).sqrt()) + 0.4
+pub fn atomic_positional_uncertainty(b1: f64, b2: f64, c: f64) -> f64 {
+    (((b1 + b2) / (8.0 * PI * PI)).sqrt()) + c
 }
 
 
 
-pub fn find_pairs(pd: &PairDistances, ideal: &[f64], k: f64, min_tol: f64) -> Vec<BasePair> {
+pub fn _find_pairs(pd: &PairDistances, ideal: &[f64], k: f64, min_tol: f64) -> Vec<BasePair> {
     let Some(first) = pd.dists.first() else { return Vec::new(); };
     assert_eq!(ideal.len(), pd.dists.len(), "one ideal length per atom-pair slot");
     let (n_a, n_b) = first.dim();
