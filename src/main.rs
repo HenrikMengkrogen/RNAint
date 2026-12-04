@@ -1,12 +1,6 @@
+use RNAint::{FileHandling, Interactions::*, rgf};
 
-mod FileHandling;
-mod types;
-mod utils;
-mod Interactions;
-mod rgf;
-mod rules;
 
-use crate::Interactions::*;
 use std::fs;
 use std::path::{Path, PathBuf};
 
