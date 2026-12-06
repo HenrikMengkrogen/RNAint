@@ -3,13 +3,10 @@ name = "RNAint"
 version = "0.1.0"
 edition = "2024"
 
-[lib]
-name = "RNAint"
-crate-type = ["cdylib", "rlib"]
+
 
 [dependencies]
 serde_json = "1"
 chrono = "0.4"
-pyo3 = { version = "0.23", features = ["extension-module", "abi3-py39"] }
 serde = { version = "1", features = ["derive"] }
 ndarray = "0.16"
