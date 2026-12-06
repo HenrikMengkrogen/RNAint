@@ -229,6 +229,8 @@ pub fn torsion(p0: P, p1: P, p2: P, p3: P) -> f64 {
 
 //-----TROUBLESHOOT-----
 
+const MAX_RATIO: f64 = 1.5;   // bond deviations beyond 1.5x tolerance are rejected outright
+
 fn match_rule(
     rule: &'static Rule,
     a: &Residue,
@@ -239,13 +241,10 @@ fn match_rule(
     chi_a: Option<f64>,
     chi_b: Option<f64>,
 ) -> Result<Interaction, Reject> {
-    let (o, angle) = orientation(a, b).ok_or(Reject::NoOrientation)?;
-    if o != rule.orient {
-        return Err(Reject::WrongOrientation);
-    }
-
+    // 1. bonds first, so the tally shows which pairs are actually close
     let mut distances = Vec::with_capacity(rule.bonds.len());
     let mut score = 0.0;
+    let mut terms = rule.bonds.len();
     let mut worst = 0.0_f64;
 
     for &(name_a, name_b, ideal) in rule.bonds {
@@ -265,13 +264,28 @@ fn match_rule(
         distances.push(d);
     }
 
-    if worst > 1.5 { return Err(Reject::BondTooLong); }
-    if worst > 1.0 { return Err(Reject::NearMiss); }   // would pass at 1.5x the tolerance
+    if worst > MAX_RATIO { return Err(Reject::BondTooLong); }
+    if worst > 1.0 { return Err(Reject::NearMiss); }
 
+    // 2. orientation, checked once
     let (o, angle) = orientation(a, b).ok_or(Reject::NoOrientation)?;
     if o != rule.orient { return Err(Reject::WrongOrientation); }
 
-    let mut terms = rule.bonds.len();
+    // 3. angle penalty, once per pair: cis should be near 0 deg, trans near 180 deg
+    let ang_dev = match rule.orient {
+        Orientation::Cis   => (angle - 20.0).max(0.0),
+        Orientation::Trans => (160.0 - angle).max(0.0),
+    };
+    score += (ang_dev / 60.0).min(1.5);
+    terms += 1;
+
+    // 4. rules with a single bond are weak evidence
+    if rule.bonds.len() < 2 {
+        score += 0.5;
+        terms += 1;
+    }
+
+    // 5. glycosidic constraints
     for (chi, want) in [(chi_a, rule.chi_a), (chi_b, rule.chi_b)] {
         if let Some(w) = want {
             score += chi_penalty(chi, w).ok_or(Reject::Chi)?;
@@ -290,6 +304,7 @@ fn match_rule(
         chi_b,
     })
 }
+
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Reject { NoOrientation, WrongOrientation, MissingAtom, BondTooLong, NearMiss, Chi }
@@ -313,9 +328,13 @@ pub fn find_interactions(
             let Some(cb) = b.pos("C1'") else { continue };
             if dist(ca, cb) > C1P_CUTOFF { continue; }
 
+            // sequence neighbours are stacked, not W/W paired
+            let adjacent = a.chain == b.chain && (a.index - b.index).abs() == 1;
+
             for rule in RULES {
                 if rule.base_a != a.base || rule.base_b != b.base { continue; }
                 if rule.is_symmetric() && i > j { continue; }
+                if adjacent && rule.edge_a == Edge::W && rule.edge_b == Edge::W { continue; }
 
                 match match_rule(rule, a, b, k, min_tol, c, feats[i].chi, feats[j].chi) {
                     Ok(hit) => found.push(hit),

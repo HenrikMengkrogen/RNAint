@@ -18,9 +18,9 @@ pub const RULES: &[Rule] = &[
     Rule::new('G', W, 'C', W, Cis, &[("N1","N3",2.90), ("N2","O2",2.95), ("O6","N4",2.75)]).chi(Some(Anti), Some(Anti)),
     Rule::new('G', W, 'U', W, Cis, &[("N1","O2",2.85), ("O6","N3",2.85)]).chi(Some(Anti), Some(Anti)),   // wobble
     Rule::new('G', W, 'A', W, Cis, &[("N1","N1",2.90), ("O6","N6",2.90)]).chi(Some(Anti), Some(Anti)),   // imino, Saenger VIII
-    Rule::new('C', W, 'C', W, Cis, &[("N3","O2",2.90), ("N4","N3",2.90)]),          // VERIFY
-    Rule::new('U', W, 'C', W, Cis, &[("O4","N4",2.90)]),                            // VERIFY, 1 bond
-    Rule::new('U', W, 'U', W, Cis, &[("N3","O4",2.90)]),                            // VERIFY, wobble, 1 bond
+   // Rule::new('C', W, 'C', W, Cis, &[("N3","O2",2.90), ("N4","N3",2.90)]),          // VERIFY
+   // Rule::new('U', W, 'C', W, Cis, &[("O4","N4",2.90)]),                            // VERIFY, 1 bond
+    // Rule::new('U', W, 'U', W, Cis, &[("N3","O4",2.90)]),                            // VERIFY, wobble, 1 bond
 
     // ---------- 2. tWW ----------
     Rule::new('A', W, 'U', W, Trans, &[("N1","N3",2.95), ("N6","O2",2.90)]),        // reverse WC
