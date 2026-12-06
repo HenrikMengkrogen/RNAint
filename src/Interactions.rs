@@ -2,11 +2,19 @@ use std::collections::HashMap;
 use crate::types::*;
 use crate::utils::*; // atomic_positional_uncertainty
 use crate::rules::{*};
+use crate::features::{*};
 
 type P = (f64, f64, f64);
 
 
-
+impl Residue {
+    pub fn pos(&self, name: &str) -> Option<(f64, f64, f64)> {
+        self.atoms.get(name).map(|(p, _)| *p)
+    }
+    fn glycosidic_n(&self) -> Option<P> {
+        self.pos(if matches!(self.base, 'A' | 'G') { "N9" } else { "N1" })
+    }
+}
 
 
 pub fn parse_residues(lines: &[String]) -> Vec<Residue> {
@@ -73,14 +81,6 @@ fn dihedral(p0: P, p1: P, p2: P, p3: P) -> f64 {
     dot(m1, n2).atan2(dot(n1, n2)).to_degrees()
 }
 
-impl Residue {
-    pub fn pos(&self, name: &str) -> Option<P> {
-        self.atoms.get(name).map(|(p, _)| *p)
-    }
-    fn glycosidic_n(&self) -> Option<P> {
-        self.pos(if matches!(self.base, 'A' | 'G') { "N9" } else { "N1" })
-    }
-}
 
 
 fn orientation(a: &Residue, b: &Residue) -> Option<(Orientation, f64)> {
@@ -90,13 +90,15 @@ fn orientation(a: &Residue, b: &Residue) -> Option<(Orientation, f64)> {
 
 
 
-fn match_rule(
+fn _match_rule(
     rule: &'static Rule,
     a: &Residue,
     b: &Residue,
     k: f64,
     min_tol: f64,
     c: f64,
+    chi_a: Option<f64>,
+    chi_b: Option<f64>,
 ) -> Option<Interaction> {
     
     let (o, angle) = orientation(a, b)?;
@@ -126,18 +128,28 @@ fn match_rule(
         distances.push(d);
     }
 
+    let mut terms = rule.bonds.len();
+    for (chi, want) in [(chi_a, rule.chi_a), (chi_b, rule.chi_b)] {
+        if let Some(w) = want {
+            score += chi_penalty(chi, w)?;
+            terms += 1;
+        }
+    }
+
     Some(Interaction {
-        a: a.id(),
-        b: b.id(),
-        rule,
-        distances,
-        angle,
-        score: score / rule.bonds.len() as f64,
-    })}
+        a: a.id(), b: b.id(), rule, distances, angle,
+        score: score / terms as f64,
+        chi_a, chi_b,
+    })
 
-pub fn find_interactions(residues: &[Residue], k: f64, min_tol: f64, c: f64) -> Vec<Interaction> {
-    const C1P_CUTOFF: f64 = 14.0; 
+}
 
+pub fn _find_interactions(
+    residues: &[Residue],
+    feats: &[NucFeatures],
+    k: f64, min_tol: f64, c: f64,
+) -> Vec<Interaction> {
+    const C1P_CUTOFF: f64 = 14.0;
     let mut found = Vec::new();
 
     for (i, a) in residues.iter().enumerate() {
@@ -149,12 +161,11 @@ pub fn find_interactions(residues: &[Residue], k: f64, min_tol: f64, c: f64) -> 
 
             for rule in RULES {
                 if rule.base_a != a.base || rule.base_b != b.base { continue; }
-                
                 if rule.is_symmetric() && i > j { continue; }
-                
-                if let Some(hit) = match_rule(rule, a, b, k, min_tol, c) {
-                    found.push(hit);
-                }
+
+                //if let Some(hit) = match_rule(rule, a, b, k, min_tol, c, feats[i].chi, feats[j].chi) {
+                //    found.push(hit);
+                //}
             }
         }
     }
@@ -195,8 +206,125 @@ pub fn build_network(residues: &[Residue], edges: Vec<Interaction>) -> Network {
     Network { nodes, edges }
 }
 
-pub fn classify_interactions(lines: &[String], c:f64) -> Network {
+pub fn classify_interactions(lines: &[String], c: f64) -> Network {
     let residues = parse_residues(lines);
-    let hits = best_per_pair(find_interactions(&residues, 2.0, 0.3, c));
+    let feats = compute_features(&residues);
+    let hits = best_per_pair(find_interactions(&residues, &feats, 2.0, 0.3, c));
     build_network(&residues, hits)
+}
+
+pub fn torsion(p0: P, p1: P, p2: P, p3: P) -> f64 {
+    let b0 = sub(p0, p1);
+    let b1 = sub(p2, p1);
+    let n = dot(b1, b1).sqrt();
+    let b1 = (b1.0 / n, b1.1 / n, b1.2 / n);
+    let b2 = sub(p3, p2);
+
+    let proj = |v: P| { let d = dot(v, b1); (v.0 - d * b1.0, v.1 - d * b1.1, v.2 - d * b1.2) };
+    let (v, w) = (proj(b0), proj(b2));
+    dot(cross(b1, v), w).atan2(dot(v, w)).to_degrees()
+}
+
+
+
+//-----TROUBLESHOOT-----
+
+fn match_rule(
+    rule: &'static Rule,
+    a: &Residue,
+    b: &Residue,
+    k: f64,
+    min_tol: f64,
+    c: f64,
+    chi_a: Option<f64>,
+    chi_b: Option<f64>,
+) -> Result<Interaction, Reject> {
+    let (o, angle) = orientation(a, b).ok_or(Reject::NoOrientation)?;
+    if o != rule.orient {
+        return Err(Reject::WrongOrientation);
+    }
+
+    let mut distances = Vec::with_capacity(rule.bonds.len());
+    let mut score = 0.0;
+    let mut worst = 0.0_f64;
+
+    for &(name_a, name_b, ideal) in rule.bonds {
+        let (pa, ba) = a.atoms.get(name_a).ok_or(Reject::MissingAtom)?;
+        let (pb, bb) = b.atoms.get(name_b).ok_or(Reject::MissingAtom)?;
+        let d = dist(*pa, *pb);
+
+        let sigma = match (ba, bb) {
+            (Some(b1), Some(b2)) => atomic_positional_uncertainty(*b1, *b2, c),
+            _ => c,
+        };
+        let tol = if sigma.is_finite() { (k * sigma).max(min_tol) } else { min_tol };
+
+        let ratio = (d - ideal).abs() / tol;
+        worst = worst.max(ratio);
+        score += ratio;
+        distances.push(d);
+    }
+
+    if worst > 1.5 { return Err(Reject::BondTooLong); }
+    if worst > 1.0 { return Err(Reject::NearMiss); }   // would pass at 1.5x the tolerance
+
+    let (o, angle) = orientation(a, b).ok_or(Reject::NoOrientation)?;
+    if o != rule.orient { return Err(Reject::WrongOrientation); }
+
+    let mut terms = rule.bonds.len();
+    for (chi, want) in [(chi_a, rule.chi_a), (chi_b, rule.chi_b)] {
+        if let Some(w) = want {
+            score += chi_penalty(chi, w).ok_or(Reject::Chi)?;
+            terms += 1;
+        }
+    }
+
+    Ok(Interaction {
+        a: a.id(),
+        b: b.id(),
+        rule,
+        distances,
+        angle,
+        score: score / terms as f64,
+        chi_a,
+        chi_b,
+    })
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Reject { NoOrientation, WrongOrientation, MissingAtom, BondTooLong, NearMiss, Chi }
+
+pub fn find_interactions(
+    residues: &[Residue],
+    feats: &[NucFeatures],
+    k: f64,
+    min_tol: f64,
+    c: f64,
+) -> Vec<Interaction> {
+    const C1P_CUTOFF: f64 = 14.0;
+
+    let mut found = Vec::new();
+    let mut rejected: HashMap<Reject, usize> = HashMap::new();
+
+    for (i, a) in residues.iter().enumerate() {
+        let Some(ca) = a.pos("C1'") else { continue };
+        for (j, b) in residues.iter().enumerate() {
+            if i == j { continue; }
+            let Some(cb) = b.pos("C1'") else { continue };
+            if dist(ca, cb) > C1P_CUTOFF { continue; }
+
+            for rule in RULES {
+                if rule.base_a != a.base || rule.base_b != b.base { continue; }
+                if rule.is_symmetric() && i > j { continue; }
+
+                match match_rule(rule, a, b, k, min_tol, c, feats[i].chi, feats[j].chi) {
+                    Ok(hit) => found.push(hit),
+                    Err(why) => *rejected.entry(why).or_insert(0) += 1,
+                }
+            }
+        }
+    }
+
+    eprintln!("accepted: {}   rejected: {:?}", found.len(), rejected);
+    found
 }

@@ -34,4 +34,7 @@ pub fn _find_pairs(pd: &PairDistances, ideal: &[f64], k: f64, min_tol: f64) -> V
 }
 
 
-
+pub fn angle_diff(a: f64, b: f64) -> f64 {
+    let d = (a - b).rem_euclid(360.0);
+    if d > 180.0 { 360.0 - d } else { d }
+}

@@ -100,6 +100,8 @@ pub struct Interaction {
     pub distances: Vec<f64>,
     pub angle: f64,
     pub score: f64,
+    pub chi_a: Option<f64>,    
+    pub chi_b: Option<f64>,
 }
 
 impl Interaction {
@@ -153,6 +155,8 @@ pub struct Rule {
     pub edge_b: Edge,
     pub orient: Orientation,                 
     pub bonds: &'static [(&'static str, &'static str, f64)], 
+    pub chi_a: Option<Glyco>,  // new
+    pub chi_b: Option<Glyco>,  // new
 }
 
 impl Rule {
@@ -160,13 +164,44 @@ impl Rule {
         base_a: char, edge_a: Edge, base_b: char, edge_b: Edge, orient: Orientation,
         bonds: &'static [(&'static str, &'static str, f64)],
     ) -> Rule {
-        Rule { base_a, edge_a, base_b, edge_b, orient, bonds }
+        Rule {
+            base_a, edge_a, base_b, edge_b, orient, bonds,
+            chi_a: None,
+            chi_b: None,
+        }
     }
 
-    /// True if swapping the two residues gives the same rule (e.g. tWW A•A via N1-N6 both ways).
+    /// Optional glycosidic constraint (anti/syn) for each base.
+    pub const fn chi(self, a: Option<Glyco>, b: Option<Glyco>) -> Rule {
+        Rule { chi_a: a, chi_b: b, ..self }
+    }
+
+    /// True if swapping the two residues gives the same rule.
     pub fn is_symmetric(&self) -> bool {
         self.base_a == self.base_b
             && self.edge_a == self.edge_b
-            && self.bonds.iter().all(|&(x, y, _)| self.bonds.iter().any(|&(p, q, _)| p == y && q == x))
+            && self.chi_a == self.chi_b
+            && self.bonds.iter().all(|&(x, y, _)| {
+                self.bonds.iter().any(|&(p, q, _)| p == y && q == x)
+            })
     }
 }
+
+
+// ------TBD------
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Glyco { Anti, Syn }
+
+/// All Option so missing atoms and chain breaks serialize as null in the JSON.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Backbone {
+    pub alpha: Option<f64>,
+    pub beta: Option<f64>,
+    pub gamma: Option<f64>,
+    pub delta: Option<f64>,
+    pub epsilon: Option<f64>,
+    pub zeta: Option<f64>,
+    pub chi: Option<f64>,      // glycosidic torsion
+}
+

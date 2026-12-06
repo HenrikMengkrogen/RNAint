@@ -6,12 +6,14 @@ mod rgf;
 mod rules;
 mod types;
 mod utils;
+mod features;
 
 
 use crate::Interactions::classify_interactions;
 use crate::Interactions::parse_residues;
 use crate::Interactions::find_interactions;
 use crate::Interactions::best_per_pair;
+use crate::features::{*};
 
 use std::env;
 use std::fs;
@@ -85,9 +87,7 @@ fn process_pdb(
     path: &Path,
     c: f64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
     let path_str = path.to_string_lossy();
-
     let lines = FileHandling::read_pdb_file(&path_str)?;
 
     if lines.is_empty() {
@@ -95,43 +95,27 @@ fn process_pdb(
         return Ok(());
     }
 
-    let net = classify_interactions(&lines, c);
+    // parse once, compute features once, find interactions once
+   let residues = parse_residues(&lines);
+    let feats = compute_features(&residues);
+    let edges = best_per_pair(find_interactions(&residues, &feats, 2.0, 0.3, c));
 
-    println!(
-        "{} nodes, {} edges",
-        net.nodes.len(),
-        net.edges.len()
-    );
-
-    for e in &net.edges {
+    println!("{} nodes, {} edges", residues.len(), edges.len());
+    for e in &edges {
         println!(
             "{} -- {}  {}  angle {:.0}°  score {:.2}",
-            e.a,
-            e.b,
-            e.label(),
-            e.angle,
-            e.score
+            e.a, e.b, e.label(), e.angle, e.score
         );
     }
 
-    let residues = parse_residues(&lines);
-
-    let edges = best_per_pair(
-        find_interactions(&residues, 2.0, 0.3, c)
-    );
-
     let rgf_data = rgf::to_rgf(&residues, &edges);
-
-    // Save JSON in exactly the same directory as the PDB.
     let out = path.with_extension("json");
-
+    let rgf_data = rgf::to_rgf(&residues, &edges);
     rgf::write_rgf(&rgf_data, &out.to_string_lossy())?;
-
     println!("Wrote {}", out.display());
 
     Ok(())
 }
-
 
 fn pdb_files(dir: &Path) -> std::io::Result<Vec<PathBuf>> {
     let mut files = Vec::new();
