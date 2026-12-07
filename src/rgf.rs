@@ -190,6 +190,3 @@ pub fn write_rgf(rgf: &Rgf, path: &str) -> std::io::Result<()> {
     serde_json::to_writer_pretty(file, rgf).map_err(std::io::Error::from)
 }
 
-pub fn to_json_string(data: &Rgf) -> Result<String, serde_json::Error> {
-    serde_json::to_string(data)
-}

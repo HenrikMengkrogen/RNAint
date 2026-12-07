@@ -202,6 +202,6 @@ pub struct Backbone {
     pub delta: Option<f64>,
     pub epsilon: Option<f64>,
     pub zeta: Option<f64>,
-    pub chi: Option<f64>,      // glycosidic torsion
+    pub chi: Option<f64>,     
 }
 

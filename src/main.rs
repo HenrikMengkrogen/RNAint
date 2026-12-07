@@ -9,7 +9,8 @@ mod utils;
 mod features;
 
 
-use crate::Interactions::classify_interactions;
+
+
 use crate::Interactions::parse_residues;
 use crate::Interactions::find_interactions;
 use crate::Interactions::best_per_pair;
@@ -108,7 +109,7 @@ fn process_pdb(
         );
     }
 
-    let rgf_data = rgf::to_rgf(&residues, &edges);
+    
     let out = path.with_extension("json");
     let rgf_data = rgf::to_rgf(&residues, &edges);
     rgf::write_rgf(&rgf_data, &out.to_string_lossy())?;
