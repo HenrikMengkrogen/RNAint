@@ -88,6 +88,7 @@ pub fn chi_penalty(chi: Option<f64>, want: Glyco) -> Option<f64> {
         Glyco::Anti => (-150.0, 60.0),
         Glyco::Syn  => (60.0, 50.0),
     };
+    
     let dev = (angle_diff(x, center) - half).max(0.0);
     if dev > CHI_TOL { None } else { Some(dev / CHI_TOL) }
 }

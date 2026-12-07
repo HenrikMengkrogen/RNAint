@@ -4,6 +4,7 @@ use std::collections::HashSet;
 
 
 pub fn atomic_positional_uncertainty(b1: f64, b2: f64, c: f64) -> f64 {
+    
     (((b1 + b2) / (8.0 * PI * PI)).sqrt()) + c
 }
 

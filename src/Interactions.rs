@@ -230,6 +230,11 @@ pub fn torsion(p0: P, p1: P, p2: P, p3: P) -> f64 {
 //-----TROUBLESHOOT-----
 
 const MAX_RATIO: f64 = 1.5;   // bond deviations beyond 1.5x tolerance are rejected outright
+const MAX_TOL: f64 = 0.8;
+
+const ANGLE_FREE: f64 = 20.0;    // no penalty up to this angle (cis) or this far from 180° (trans)
+const ANGLE_WIDTH: f64 = 10.0;   // degrees past FREE over which the penalty grows to 1.0
+const ANGLE_WEIGHT: f64 = 2.0;   // how many "bond terms" the angle counts for
 
 fn match_rule(
     rule: &'static Rule,
@@ -246,6 +251,8 @@ fn match_rule(
     let mut score = 0.0;
     let mut terms = rule.bonds.len();
     let mut worst = 0.0_f64;
+
+    
 
     for &(name_a, name_b, ideal) in rule.bonds {
         let (pa, ba) = a.atoms.get(name_a).ok_or(Reject::MissingAtom)?;
@@ -269,21 +276,27 @@ fn match_rule(
 
     // 2. orientation, checked once
     let (o, angle) = orientation(a, b).ok_or(Reject::NoOrientation)?;
+    
     if o != rule.orient { return Err(Reject::WrongOrientation); }
 
     // 3. angle penalty, once per pair: cis should be near 0 deg, trans near 180 deg
-    let ang_dev = match rule.orient {
+    let _ang_dev = match rule.orient {
         Orientation::Cis   => (angle - 20.0).max(0.0),
         Orientation::Trans => (160.0 - angle).max(0.0),
     };
-    score += (ang_dev / 60.0).min(1.5);
-    terms += 1;
+    let ang_dev = match rule.orient {
+    Orientation::Cis   => (angle - ANGLE_FREE).max(0.0),
+    Orientation::Trans => ((180.0 - ANGLE_FREE) - angle).max(0.0),
+    };
+    score += ANGLE_WEIGHT * (ang_dev / ANGLE_WIDTH).min(1.5);
+    terms += ANGLE_WEIGHT as usize;
 
     // 4. rules with a single bond are weak evidence
     if rule.bonds.len() < 2 {
         score += 0.5;
         terms += 1;
     }
+
 
     // 5. glycosidic constraints
     for (chi, want) in [(chi_a, rule.chi_a), (chi_b, rule.chi_b)] {
@@ -317,9 +330,11 @@ pub fn find_interactions(
     c: f64,
 ) -> Vec<Interaction> {
     const C1P_CUTOFF: f64 = 14.0;
+    let mut skipped_adjacent = 0;
 
     let mut found = Vec::new();
     let mut rejected: HashMap<Reject, usize> = HashMap::new();
+    //let large_enough = residues.len() > 2;
 
     for (i, a) in residues.iter().enumerate() {
         let Some(ca) = a.pos("C1'") else { continue };
@@ -329,12 +344,19 @@ pub fn find_interactions(
             if dist(ca, cb) > C1P_CUTOFF { continue; }
 
             // sequence neighbours are stacked, not W/W paired
-            let adjacent = a.chain == b.chain && (a.index - b.index).abs() == 1;
+             //let adjacent = large_enough
+             //   && a.chain == b.chain
+             //   && (a.index - b.index).abs() == 1;
+
+
+            let adjacent: bool = bonded(a, b);
 
             for rule in RULES {
                 if rule.base_a != a.base || rule.base_b != b.base { continue; }
                 if rule.is_symmetric() && i > j { continue; }
-                if adjacent && rule.edge_a == Edge::W && rule.edge_b == Edge::W { continue; }
+                if adjacent && rule.edge_a == Edge::W && rule.edge_b == Edge::W { 
+                    skipped_adjacent += 1;
+                    continue; }
 
                 match match_rule(rule, a, b, k, min_tol, c, feats[i].chi, feats[j].chi) {
                     Ok(hit) => found.push(hit),
@@ -345,5 +367,14 @@ pub fn find_interactions(
     }
 
     eprintln!("accepted: {}   rejected: {:?}", found.len(), rejected);
+    eprintln!("accepted: {}   rejected: {:?}   skipped (bonded neighbours): {}", found.len(), rejected, skipped_adjacent);
     found
+}
+
+fn bonded(a: &Residue, b: &Residue) -> bool {
+    let link = |x: &Residue, y: &Residue| match (x.pos("O3'"), y.pos("P")) {
+        (Some(o3), Some(p)) => dist(o3, p) < 2.0,
+        _ => false,
+    };
+    link(a, b) || link(b, a)
 }
