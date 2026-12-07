@@ -1,21 +1,26 @@
 use crate::types::*;
 use Edge::{H, S, W};
 use Orientation::{Cis, Trans};
+use Glyco::{Anti, Syn};
 
 // Convention: base_a / edge_a is the higher-priority edge (W > H > S), as in Table 1.
 // For equal edges the order is arbitrary. Bond tuples are (atom on a, atom on b, ideal Å).
+//
+// .chi(a, b) constrains the glycosidic conformation of base a / base b (anti or syn).
+// A rule without .chi(...) is unconstrained. Only families with a well-established
+// preference are constrained; the rest are left open on purpose.
 
 // NB! This whole thing needs to be revised as this is filtered out from the leontis paper from 2001 using claude
 
 pub const RULES: &[Rule] = &[
-    // ---------- 1. cWW ----------
-    Rule::new('A', W, 'U', W, Cis, &[("N1","N3",2.95), ("N6","O4",2.85)]),
-    Rule::new('G', W, 'C', W, Cis, &[("N1","N3",2.90), ("N2","O2",2.95), ("O6","N4",2.75)]),
-    Rule::new('G', W, 'U', W, Cis, &[("N1","O2",2.85), ("O6","N3",2.85)]),          // wobble
-    Rule::new('G', W, 'A', W, Cis, &[("N1","N1",2.90), ("O6","N6",2.90)]),          // imino, Saenger VIII
-    Rule::new('C', W, 'C', W, Cis, &[("N3","O2",2.90), ("N4","N3",2.90)]),          // VERIFY
-    Rule::new('U', W, 'C', W, Cis, &[("O4","N4",2.90)]),                            // VERIFY, 1 bond
-    Rule::new('U', W, 'U', W, Cis, &[("N3","O4",2.90)]),                            // VERIFY, wobble, 1 bond
+    // ---------- 1. cWW (canonical: both bases anti) ----------
+    Rule::new('A', W, 'U', W, Cis, &[("N1","N3",2.95), ("N6","O4",2.85)]).chi(Some(Anti), Some(Anti)),
+    Rule::new('G', W, 'C', W, Cis, &[("N1","N3",2.90), ("N2","O2",2.95), ("O6","N4",2.75)]).chi(Some(Anti), Some(Anti)),
+    Rule::new('G', W, 'U', W, Cis, &[("N1","O2",2.85), ("O6","N3",2.85)]).chi(Some(Anti), Some(Anti)),   // wobble
+   // Rule::new('G', W, 'A', W, Cis, &[("N1","N1",2.90), ("O6","N6",2.90)]).chi(Some(Anti), Some(Anti)),   // imino, Saenger VIII
+   // Rule::new('C', W, 'C', W, Cis, &[("N3","O2",2.90), ("N4","N3",2.90)]),          // VERIFY
+   // Rule::new('U', W, 'C', W, Cis, &[("O4","N4",2.90)]),                            // VERIFY, 1 bond
+   // Rule::new('U', W, 'U', W, Cis, &[("N3","O4",2.90)]),                            // VERIFY, wobble, 1 bond
 
     // ---------- 2. tWW ----------
     Rule::new('A', W, 'U', W, Trans, &[("N1","N3",2.95), ("N6","O2",2.90)]),        // reverse WC
@@ -26,12 +31,12 @@ pub const RULES: &[Rule] = &[
     Rule::new('G', W, 'U', W, Trans, &[("N1","O4",2.85), ("O6","N3",2.85)]),        // VERIFY, reverse wobble
     Rule::new('U', W, 'U', W, Trans, &[("N3","O4",2.85), ("O4","N3",2.85)]),        // VERIFY, symmetric
 
-    // ---------- 3. cWH ----------
-    Rule::new('U', W, 'A', H, Cis, &[("N3","N7",2.95), ("O4","N6",2.90)]),          // Hoogsteen pair
+    // ---------- 3. cWH (Hoogsteen: purine on the H edge is syn) ----------
+    Rule::new('U', W, 'A', H, Cis, &[("N3","N7",2.95), ("O4","N6",2.90)]).chi(None, Some(Syn)),          // Hoogsteen pair
     Rule::new('G', W, 'G', H, Cis, &[("N1","O6",2.85), ("N2","N7",2.95)]),          // VERIFY
     Rule::new('G', W, 'A', H, Cis, &[("N1","N7",2.95), ("O6","N6",2.90)]),
     Rule::new('A', W, 'G', H, Cis, &[("N1","O6",2.85), ("N6","N7",2.95)]),          // VERIFY, A+ (protonated N1)
-    Rule::new('C', W, 'G', H, Cis, &[("N3","N7",2.95), ("N4","O6",2.85)]),          // C+•G (Fig. 2)
+    Rule::new('C', W, 'G', H, Cis, &[("N3","N7",2.95), ("N4","O6",2.85)]).chi(None, Some(Syn)),          // C+•G (Fig. 2)
 
     // ---------- 4. tWH ----------
     Rule::new('A', W, 'A', H, Trans, &[("N6","N7",2.95)]),                          // 1 bond
@@ -57,7 +62,7 @@ pub const RULES: &[Rule] = &[
     Rule::new('A', H, 'A', S, Cis, &[("N6","N3",2.95), ("N7","O2'",2.85)]),         // VERIFY (Fig. 3)
 
     // ---------- 10. tHS ----------
-    Rule::new('A', H, 'G', S, Trans, &[("N7","N2",2.95), ("N6","N3",2.95)]),        // sheared
+    Rule::new('A', H, 'G', S, Trans, &[("N7","N2",2.95), ("N6","N3",2.95)]).chi(Some(Anti), Some(Anti)), // sheared
     Rule::new('A', H, 'A', S, Trans, &[("N6","N3",2.95)]),                          // 1 bond
     Rule::new('C', H, 'U', S, Trans, &[("N4","O2",2.90)]),                          // VERIFY, 1 bond
 

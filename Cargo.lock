@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "PDB_processer"
+name = "RNAint"
 version = "0.1.0"
 dependencies = [
  "chrono",

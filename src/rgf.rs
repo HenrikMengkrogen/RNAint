@@ -189,3 +189,4 @@ pub fn write_rgf(rgf: &Rgf, path: &str) -> std::io::Result<()> {
     let file = File::create(path)?;
     serde_json::to_writer_pretty(file, rgf).map_err(std::io::Error::from)
 }
+
