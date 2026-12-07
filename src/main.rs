@@ -120,6 +120,7 @@ fn process_pdb(
 
 fn pdb_files(dir: &Path) -> std::io::Result<Vec<PathBuf>> {
     let mut files = Vec::new();
+    
 
     fn collect(
         dir: &Path,
