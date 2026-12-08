@@ -15,6 +15,7 @@ use crate::Interactions::parse_residues;
 use crate::Interactions::find_interactions;
 use crate::Interactions::best_per_pair;
 use crate::features::{*};
+use crate::utils::{build_orthogonal};
 
 use std::env;
 use std::fs;
@@ -97,7 +98,10 @@ fn process_pdb(
     }
 
     // parse once, compute features once, find interactions once
-   let residues = parse_residues(&lines);
+   let residues = build_orthogonal(parse_residues(&lines));
+    
+
+
     let feats = compute_features(&residues);
     let edges = best_per_pair(find_interactions(&residues, &feats, 2.0, 0.3, c));
 

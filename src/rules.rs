@@ -43,6 +43,7 @@ pub const RULES: &[Rule] = &[
     Rule::new('G', W, 'G', H, Trans, &[("N1","N7",2.95), ("N2","O6",2.85)]),        // VERIFY
     Rule::new('U', W, 'A', H, Trans, &[("N3","N7",2.95), ("O2","N6",2.90)]),        // reverse Hoogsteen
     Rule::new('C', W, 'A', H, Trans, &[("N3","N6",2.95), ("N4","N7",2.95)]),        // reverse Hoogsteen (Fig. 10)
+    Rule::new('G', W, 'U', H, Trans, &[("N3","N6",2.95), ("O4","C5",2.90)]),        // Needs to be revised
 
     // ---------- 5. cWS ----------
     Rule::new('A', W, 'G', S, Cis, &[("N6","N3",2.95)]),                            // 1 bond

@@ -21,6 +21,8 @@ pub fn parse_residues(lines: &[String]) -> Vec<Residue> {
     let mut out: Vec<Residue> = Vec::new();
     let mut cur: Option<(char, i32, char)> = None; 
 
+    let mut i = 0;
+
     for line in lines {
         if !line.starts_with("ATOM") || line.len() < 54 {
             continue;
@@ -49,10 +51,17 @@ pub fn parse_residues(lines: &[String]) -> Vec<Residue> {
                 "A" => 'A', "C" => 'C', "G" => 'G', "U" => 'U',
                 _ => '?',
             };
-            out.push(Residue { chain, index, base, atoms: HashMap::new() });
+            out.push(Residue { chain, index, base, atoms: HashMap::new(), base_vector : None });
+            
+            
         }
         out.last_mut().unwrap().atoms.insert(atom.to_string(), ((x, y, z), bfac));
+       
+        
+        
     }
+
+    
 
     out.retain(|r| r.base != '?');
     out
@@ -144,33 +153,7 @@ fn _match_rule(
 
 }
 
-pub fn _find_interactions(
-    residues: &[Residue],
-    feats: &[NucFeatures],
-    k: f64, min_tol: f64, c: f64,
-) -> Vec<Interaction> {
-    const C1P_CUTOFF: f64 = 14.0;
-    let mut found = Vec::new();
 
-    for (i, a) in residues.iter().enumerate() {
-        let Some(ca) = a.pos("C1'") else { continue };
-        for (j, b) in residues.iter().enumerate() {
-            if i == j { continue; }
-            let Some(cb) = b.pos("C1'") else { continue };
-            if dist(ca, cb) > C1P_CUTOFF { continue; }
-
-            for rule in RULES {
-                if rule.base_a != a.base || rule.base_b != b.base { continue; }
-                if rule.is_symmetric() && i > j { continue; }
-
-                //if let Some(hit) = match_rule(rule, a, b, k, min_tol, c, feats[i].chi, feats[j].chi) {
-                //    found.push(hit);
-                //}
-            }
-        }
-    }
-    found
-}
 
 
 pub fn best_per_pair(mut hits: Vec<Interaction>) -> Vec<Interaction> {
@@ -187,31 +170,6 @@ pub fn best_per_pair(mut hits: Vec<Interaction>) -> Vec<Interaction> {
 
 
 
-
-pub struct Node {
-    pub id: ResId,
-    pub c1p: Option<(f64, f64, f64)>, // 3D position, handy for a spatial layout
-}
-
-pub struct Network {
-    pub nodes: Vec<Node>,
-    pub edges: Vec<Interaction>,
-}
-
-pub fn build_network(residues: &[Residue], edges: Vec<Interaction>) -> Network {
-    let nodes = residues
-        .iter()
-        .map(|r| Node { id: r.id(), c1p: r.pos("C1'") })
-        .collect();
-    Network { nodes, edges }
-}
-
-pub fn classify_interactions(lines: &[String], c: f64) -> Network {
-    let residues = parse_residues(lines);
-    let feats = compute_features(&residues);
-    let hits = best_per_pair(find_interactions(&residues, &feats, 2.0, 0.3, c));
-    build_network(&residues, hits)
-}
 
 pub fn torsion(p0: P, p1: P, p2: P, p3: P) -> f64 {
     let b0 = sub(p0, p1);
@@ -232,7 +190,7 @@ pub fn torsion(p0: P, p1: P, p2: P, p3: P) -> f64 {
 const MAX_RATIO: f64 = 1.5;   // bond deviations beyond 1.5x tolerance are rejected outright
 const MAX_TOL: f64 = 0.8;
 
-const ANGLE_FREE: f64 = 20.0;    // no penalty up to this angle (cis) or this far from 180° (trans)
+const ANGLE_FREE: f64 = 30.0;    // no penalty up to this angle (cis) or this far from 180° (trans)
 const ANGLE_WIDTH: f64 = 10.0;   // degrees past FREE over which the penalty grows to 1.0
 const ANGLE_WEIGHT: f64 = 2.0;   // how many "bond terms" the angle counts for
 
@@ -306,13 +264,16 @@ fn match_rule(
         }
     }
 
+    let mut final_score = score / terms as f64;
+    
+
     Ok(Interaction {
         a: a.id(),
         b: b.id(),
         rule,
         distances,
         angle,
-        score: score / terms as f64,
+        score: final_score,
         chi_a,
         chi_b,
     })
@@ -321,6 +282,16 @@ fn match_rule(
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Reject { NoOrientation, WrongOrientation, MissingAtom, BondTooLong, NearMiss, Chi }
+
+struct geometry{ // To be implemented
+    res_1 : Residue,
+    res_2 : Residue,
+    center_dist: f64,
+    plane_angle : f64,
+    dx : f64,
+    dy : f64,
+
+}
 
 pub fn find_interactions(
     residues: &[Residue],
@@ -340,16 +311,21 @@ pub fn find_interactions(
         let Some(ca) = a.pos("C1'") else { continue };
         for (j, b) in residues.iter().enumerate() {
             if i == j { continue; }
-            let Some(cb) = b.pos("C1'") else { continue };
-            if dist(ca, cb) > C1P_CUTOFF { continue; }
-
-            // sequence neighbours are stacked, not W/W paired
-             //let adjacent = large_enough
-             //   && a.chain == b.chain
-             //   && (a.index - b.index).abs() == 1;
+            
 
 
             let adjacent: bool = bonded(a, b);
+            let Some((center_dist, plane_angle, dx, dy)) =
+                base_geometry(a, b)
+            else {
+                continue;
+            };
+
+            if center_dist > C1P_CUTOFF{
+                
+                continue;
+            };
+            
 
             for rule in RULES {
                 if rule.base_a != a.base || rule.base_b != b.base { continue; }
@@ -377,4 +353,131 @@ fn bonded(a: &Residue, b: &Residue) -> bool {
         _ => false,
     };
     link(a, b) || link(b, a)
+}
+
+
+fn base_geometry(
+    a: &Residue,
+    b: &Residue,
+) -> Option<(f64, f64, f64, f64)> {
+
+    let va = a.base_vector.as_ref()?;
+    let vb = b.base_vector.as_ref()?;
+
+    let (origin_a, x_a, y_a, z_a) =
+        (va[0], va[1], va[2], va[3]);
+
+    let (origin_b, _, _, z_b) =
+        (vb[0], vb[1], vb[2], vb[3]);
+
+    let displacement = sub(origin_b, origin_a);
+
+    let center_distance = dist(origin_a, origin_b);
+
+    let plane_angle = dot(z_a, z_b)
+        .abs()
+        .clamp(-1.0, 1.0)
+        .acos()
+        .to_degrees();
+
+    let dx = dot(displacement, x_a);
+    let dy = dot(displacement, y_a);
+    let dz = dot(displacement, z_a);
+
+    Some((center_distance, plane_angle, dx, dy))
+}
+
+pub fn _find_interactions(
+    residues: &[Residue],
+    feats: &[NucFeatures],
+    k: f64,
+    min_tol: f64,
+    c: f64,
+) -> Vec<Interaction> {
+
+    const C1P_CUTOFF: f64 = 14.0;
+
+    let mut found = Vec::new();
+
+    
+
+    for (i, a) in residues.iter().enumerate() {
+
+        let Some(ca) = a.pos("C1'") else {
+            continue;
+        };
+
+        // Require a valid base coordinate frame.
+        if a.base_vector.is_none() {
+            continue;
+        }
+
+        for (j, b) in residues.iter().enumerate() {
+
+            if i == j {
+                continue;
+            }
+
+            let Some(cb) = b.pos("C1'") else {
+                continue;
+            };
+
+            if dist(ca, cb) > C1P_CUTOFF {
+                continue;
+            }
+
+            if b.base_vector.is_none() {
+                continue;
+            }
+
+            // 1. Base geometry
+            let Some((center_dist, plane_angle, dx, dy)) =
+                base_geometry(a, b)
+            else {
+                continue;
+            };
+
+            // 2. Check nucleotide adjacency
+            let adjacent = bonded(a, b);
+
+            // 3. Test interaction rules
+            for rule in RULES {
+
+                if rule.base_a != a.base ||
+                   rule.base_b != b.base {
+                    continue;
+                }
+
+                if rule.is_symmetric() && i > j {
+                    continue;
+                }
+
+                if adjacent &&
+                   rule.edge_a == Edge::W &&
+                   rule.edge_b == Edge::W {
+                    continue;
+                }
+
+                // 4. Hydrogen bonds, orientation and scoring
+                match match_rule(
+                    rule,
+                    a,
+                    b,
+                    k,
+                    min_tol,
+                    c,
+                    feats[i].chi,
+                    feats[j].chi,
+                ) {
+                    Ok(hit) => found.push(hit),
+                    Err(_) => {}
+                }
+            }
+
+            // Geometry is available here for diagnostics or scoring.
+            let _ = (center_dist, plane_angle, dx, dy);
+        }
+    }
+
+    found
 }

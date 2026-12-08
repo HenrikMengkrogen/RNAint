@@ -101,7 +101,7 @@ pub struct Interaction {
     pub angle: f64,
     pub score: f64,
     pub chi_a: Option<f64>,    
-    pub chi_b: Option<f64>,
+    pub chi_b: Option<f64>,  
 }
 
 impl Interaction {
@@ -123,12 +123,14 @@ impl Residue {
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Edge { W, H, S }
-
+#[derive(Debug)]
+#[derive(Clone)]
 pub struct Residue {
     pub chain: char,
     pub index: i32,
     pub base: char,                                      // 'A','C','G','U'
     pub atoms: HashMap<String, ((f64, f64, f64), Option<f64>)>, // coords, B-factor
+    pub base_vector: Option<Vec<(f64, f64, f64)>>
 }
 
 
@@ -157,6 +159,11 @@ pub struct Rule {
     pub bonds: &'static [(&'static str, &'static str, f64)], 
     pub chi_a: Option<Glyco>,  // new
     pub chi_b: Option<Glyco>,  // new
+    pub shear: Option<f64>,
+    pub stretch : Option<f64>,
+    pub opening: Option<f64>,
+    pub planarily: Option<f64>,
+    pub stagger : Option<f64>,
 }
 
 impl Rule {
@@ -165,9 +172,14 @@ impl Rule {
         bonds: &'static [(&'static str, &'static str, f64)],
     ) -> Rule {
         Rule {
-            base_a, edge_a, base_b, edge_b, orient, bonds,
+            base_a, edge_a, base_b, edge_b, orient, bonds, 
             chi_a: None,
             chi_b: None,
+            shear : None,
+            stretch : None,
+            opening : None,
+            planarily : None,
+            stagger : None,
         }
     }
 
@@ -204,4 +216,6 @@ pub struct Backbone {
     pub zeta: Option<f64>,
     pub chi: Option<f64>,     
 }
+
+
 
